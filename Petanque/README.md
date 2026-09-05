@@ -11,6 +11,10 @@ der Aufgabe 4 für das Computer Petanque Spiel.
 
 ## Screenshots
 
+![img](img/screenshot0.png)
+
+![img](img/screenshot1.png)
+
 ## How to build
 
 Wenn kein Linux verwendet wird, ist es meiner Meinung nach keinesfalls empfehlenswert, es selber zu bauen um es auszuführen.
