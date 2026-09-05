@@ -43,7 +43,7 @@ const char *libs[] = {
 
     "m",
     "bz2",
-    "png",
+    "png16",
     "z"
 };
 
