@@ -3,6 +3,12 @@
 Hier ist der Quellcode + Executable (voraussichtlich für X11 Linux) von
 der Aufgabe 4 für das Computer Petanque Spiel.
 
+> [!IMPORTANT]
+> Bitte erwartet nicht, dass das bauen und auch selbst das Executable einwandfrei funktionieren wird.
+> Ich selbst verwende Gentoo Linux auf X11 und OpenRC - deshalb weiß ich nicht, wie sich alles
+> in anderen Umgebungen verhält. Ich hoffe selbstverständlich auf das beste. Sonst ist der Quellcode ja hier
+> und im folgenden auch paar Ausschnitte vom Spiel als Screenshots
+
 ## Screenshots
 
 ## How to build
