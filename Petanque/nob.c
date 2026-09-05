@@ -70,6 +70,7 @@ int main(int argc, char *argv[]) {
     }
     nob_cmd_append(&cmd, "-o", BUILD_FOLDER EXEC_NAME);
     nob_cmd_append(&cmd, "-I" INCLUDE_FOLDER);
+
     nob_cmd_append(&cmd, "-L" LIB_FOLDER);
     char lib_paths[sizeof(libs) / sizeof(*libs)][1024];
     {
