@@ -19,3 +19,5 @@ cd Petanque
 ```
 Es ist übrigens sehr wichtig, dass Petanque ausgeführt ist wenn man im Projekt Ordner ist, da dort direkt auch der `shaders/` folder ist,
 welche die Executable braucht für die Grafiken
+
+Aufgrund der Dependencies (enet und miniaudio) ist das Executable leider nicht statically linked!
