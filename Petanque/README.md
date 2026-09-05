@@ -1,0 +1,21 @@
+# Petanque (Aufgabe 4)
+
+Hier ist der Quellcode + Executable (voraussichtlich für X11 Linux) von
+der Aufgabe 4 für das Computer Petanque Spiel.
+
+## Screenshots
+
+## How to build
+
+Wenn kein Linux verwendet wird, ist es meiner Meinung nach keinesfalls empfehlenswert, es selber zu bauen um es auszuführen.
+Damit das geht, müssen alle `.a` Dateien in `dependencies/lib` ausgetauscht werden mit kompatiblen Library Dateien (z.B. verwendet
+Windows keine `.a` Dateien von Linux). Wenn Linux aber mit Wayland muss nur `libglfw.a` ersetzt werden.
+
+Für Linux (X11 bestenfalls, da `libglfw.a` in `dependencies/lib` extra für X11 nicht Wayland gebaut wurde):
+```bash
+cd Petanque
+./nob
+./build/Petanque
+```
+Es ist übrigens sehr wichtig, dass Petanque ausgeführt ist wenn man im Projekt Ordner ist, da dort direkt auch der `shaders/` folder ist,
+welche die Executable braucht für die Grafiken
