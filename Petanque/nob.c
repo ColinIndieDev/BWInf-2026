@@ -5,8 +5,8 @@
 #define CC "clang"
 #define SRC_FOLDER "src/"
 #define BUILD_FOLDER "build/"
-#define INCLUDE_FOLDER "dependencies/include"
-#define LIB_FOLDER "dependencies/lib"
+#define INCLUDE_FOLDER "deps/include"
+#define LIB_FOLDER "deps/lib"
 #define EXEC_NAME "Petanque"
 // DEV, REL or DEB build
 #define DEV

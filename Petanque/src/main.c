@@ -172,8 +172,8 @@ void check_tie(vec2i ball_pos) {
 int main() {
     // Generate random seed for number gen
     pcg_rand_seed();
-    // Create 800x600px window with a title and used OpenGL version (3.3)
-    window_init(800, 600, "Petanque", OPENGL_3_3);
+    // Create 650x650px window with a title and used OpenGL version (3.3)
+    window_init(650, 650, "Petanque", OPENGL_3_3);
    
     // Load font for text
     font_load(&font, "assets/fonts/font.ttf", "default", FILTER_LINEAR);
