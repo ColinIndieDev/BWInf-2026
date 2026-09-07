@@ -18,12 +18,14 @@ const char *flags[] = {
     "-fno-omit-frame-pointer",
     "-g",
     "-O0"
-#elifdef DEV
+#endif
+#ifdef DEV
     "-g",
     "-O2",
     "-fno-omit-frame-pointer",
     "-DNDEBUG"
-#else
+#endif
+#ifdef REL
     "-g",
     "-O3",
     "-ffast-math",

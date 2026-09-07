@@ -7,7 +7,6 @@
 // CPSTD library (my own std library for data structures etc.)
 #include <cpstd/vector.h>
 #include <cpstd/rand.h>
-
 #include <stdint.h>
 
 // Constants
