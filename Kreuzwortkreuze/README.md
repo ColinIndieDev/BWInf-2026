@@ -4,6 +4,9 @@ Hier ist der Quellcode + Executable (für Linux) von den Algorithmus zum Lösen 
 
 ## Test cases
 
+Wenn das Program im Terminal ausgeführt wird, kommt folgender Output:
+
+![img](img/screenshot.png)
 
 ## Dependencies
 
