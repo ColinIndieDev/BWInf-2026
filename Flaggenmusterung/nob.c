@@ -9,9 +9,10 @@
 #define LIB_FOLDER "deps/lib"
 #define EXEC_NAME "Musterung"
 // DEV, REL or DEB build
-#define REL 
+#define REL
 
 const char *flags[] = {
+    "-static", // Statically linked
 #ifdef DEB
     "-fsanitize=address,undefined",
     "-fsanitize-recover=address",

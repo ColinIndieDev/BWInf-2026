@@ -14,7 +14,7 @@ typedef struct {
 
 #define N 6 /* top N - 1 most colors appearing per flag are stored */
 #define FLAG_CHECK_INSET_X 192 /* skip black left right border faking the results */
-#define RESET "\e[0m"
+#define RESET "\e[0m" /* reset color of the text */
 
 #pragma region Filenames
 const char *paths[] = {
@@ -221,52 +221,64 @@ const char *paths[] = {
 };
 #pragma endregion
 
+// Hashmap for colors of each flags
 HM_CREATE_ENTRY(HM_STRING_KEY, color_t *, flag_colors_entry)
 flag_colors_entry *color_sets = NULL;
 
+// Hashmap entry struct for later to store colors and how often they appear in a flag
 HM_CREATE_ENTRY(color_t, size_t, color_pool)
 
 bool color_similar(color_t a, color_t b, int threshold) {
     int dr = (int)a.r - (int)b.r;
     int dg = (int)a.g - (int)b.g;
     int db = (int)a.b - (int)b.b;
-
     return dr * dr + dg * dg + db * db <= threshold * threshold;
 }
 
-color_t quantize_color(color_t c) {
-    c.r = ((c.r + 4) / 8) * 8;
-    c.g = ((c.g + 4) / 8) * 8;
-    c.b = ((c.b + 4) / 8) * 8;
-
-    return c;
-}
-
+#pragma region "Sort" Function
+// Compare function which sorts the array of colors by how often they appear (descending)
 int compare(const void *a, const void *b) {
     const color_pool *pool_a = (const color_pool *)a;
     const color_pool *pool_b = (const color_pool *)b;
     return pool_b->value - pool_a->value;
 }
+#pragma endregion
 
+#pragma region Initialization
+// Adds top N - 1 most colors for each flag into the hashmap
 void load_flag_colors() {
+    // Set a start capacity for hashmap
     color_sets = hm_init(color_sets, sizeof(paths) / sizeof(*paths));
+    // Go through every flag/file
     for (int i = 0; i < sizeof(paths) / sizeof(*paths); ++i) {
         int width, height, comp;
         char flag_path[256] = {0};
         strcat(flag_path, "flags/");
         strcat(flag_path, paths[i]);
+        // Load pixel data with with and height of the .png image with stb_image
         unsigned char *flag_data = stbi_load(flag_path, &width, &height, &comp, 0);
+        if (!flag_data) {
+            fprintf(stderr, "Cannot load image at \'%s\'\n", flag_path);
+            continue;
+        }
+        // Optional: print current progress of reading the images
         printf("Getting colors from \'%s\' (%dx%dpx)!\n", flag_path, width, height);
+        // Hashset where the important colors will be stored for each flag
         color_t *color_set = hs_init(color_set, 10);
+        // Pool for all colors that appear in a flag
         color_pool *pool = hm_init(pool, 10);
+        // Go by every pixel of the image
         for (int y = 0; y < height; ++y) {
             for (int x = 0; x < width; ++x) {
+                // Ensure that not the empty black placeholder on the left and right side will be evaluated
                 if (x > FLAG_CHECK_INSET_X && x < width - FLAG_CHECK_INSET_X) {
+                    // Get color of the pixel
                     int offset = (y * width + x) * comp;
                     unsigned char r = flag_data[offset];
                     unsigned char g = flag_data[offset + 1];
                     unsigned char b = flag_data[offset + 2];
                     color_t color = RGB(r, g, b);
+                    // Add color to the "list" or if already there increment the appearances of this color inside the flag
                     if (hm_get(pool, color)) { 
                         (*hm_get(pool, color))++;
                     } else {
@@ -275,40 +287,61 @@ void load_flag_colors() {
                 }
             }
         }
-        color_pool *sort_vector = vec_init(sort_vector, hm_size(pool));
+        // Add everything from the "list" into a vector which gets sorted since you cannot sort a hashmap
+        color_pool *sort_vector = vec_init(sort_vector, hm_size(pool) > 0 ? hm_size(pool) : 10);
         foreach_hm(color_pool, it, pool) {
             if (hm_it_exist(pool, it)) {
                 vec_push(sort_vector, ((color_pool){it->key, it->value}));
             }
         }
+        // Sort algorithm
         qsort(sort_vector, vec_size(sort_vector), sizeof(color_pool), compare);
+        // Choose top N - 1 of the colors or if there were not enough just how many even exist
         int n = N > vec_size(sort_vector) ? vec_size(sort_vector) : N;
         for (int i = 0; i < n; ++i) {
             hs_put(color_set, sort_vector[i].key);
         }
+        // Pass hashset to the hashmap
         hm_put(color_sets, hm_string_to_key((char *)paths[i]), color_set);
+        // Cleanup
         stbi_image_free(flag_data);
+        vec_destroy(sort_vector);
+        hm_destroy(pool);
     }
 }
+#pragma endregion
 
+#pragma region Information
+// Print the revelant colors of a flag
 void print_flag_colors(const char *name) {
     char filename[256] = {0};
     strcat(filename, name);
     strcat(filename, ".png");
-    color_t *flag_colors = *hm_get(color_sets, hm_string_to_key(filename));
+    color_t **ptr = hm_get(color_sets, hm_string_to_key(filename));
+    color_t *flag_colors = ptr ? *ptr : NULL;
     if (flag_colors) {
+        printf("Colors of the flag from \'%s\':\n", name);
         foreach_hs(color_t, color, flag_colors) {
             if (hs_it_exist(flag_colors, color)) {
                 char c[256];
+                // Escape sequence for colored text in RGB
                 snprintf(c, 256, "\e[38;2;%d;%d;%dm", color->r, color->g, color->b);
                 strcat(c, "▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮");
-                printf("%s" RESET " (%d, %d, %d)\n", c, color->r, color->g, color->b);
+                printf("%s" RESET " R: %3d, G: %3d, B: %3d\n", c, color->r, color->g, color->b);
             }
         }
     }
 }
+#pragma endregion
 
 int main() {
     load_flag_colors();
-    print_flag_colors("Vereinigten Staaten von Amerika");
+    print_flag_colors("Südkorea");
+    // Optional: Cleanup
+    foreach_hm(flag_colors_entry, it, color_sets) {
+        if (hm_it_exist(color_sets, it)) {
+            hs_destroy(it->value);
+        }
+    }
+    hm_destroy(color_sets);
 }
