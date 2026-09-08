@@ -7,10 +7,15 @@
 #define TOTAL_WORDS 4
 #define TEST_CASES_FOLDER "test/"
 
+// Color escape sequences
+#define COL_HOR "\033[31m" /* Red */
+#define COL_VER "\033[34m" /* Blue */
+#define COL_RST "\033[0m"  /* Reset (white) */
+
 enum {
-    NONE = 0,
-    NORMAL,
-    HINT
+    NONE = 0, // Is an irrelevant square (corner)
+    NORMAL,   // Normal square which only can have one letter
+    HINT      // Hint square with a given letter which has to be used only once and must also have another letter for the other word
 };
 
 typedef struct {
@@ -18,15 +23,16 @@ typedef struct {
 } pos_t;
 
 typedef struct {
-    int type;
+    int type; // NONE, NORMAL or HINT
     char vertical[8];
     char horizontal[8];
     char hint[8];
     bool middle;
-    int hint_owner;
+    int hint_owner; // 0-3 (word_idx)
 } field_t;
 
 char dictionary[651][16];
+
 const char *testcases[] = {
     "kreuz0a.txt",
     "kreuz0b.txt",
@@ -42,9 +48,12 @@ bool word_used[651];
 field_t fields[4 * 4];
 
 pos_t word_positions[4] = {
-    {1, 0}, {2, 0}, {0, 1}, {0, 2}
+    {1, 0}, {2, 0}, // Vertical words
+    {0, 1}, {0, 2}  // Horizontal words
 };
 
+#pragma region UTF8
+// Convert char to utf8 (for äöü)
 void utf8_get_char(const char *s, int n, char *dest, int dest_size) {
     int current = 0;
     while (*s) {
@@ -63,10 +72,13 @@ void utf8_get_char(const char *s, int n, char *dest, int dest_size) {
     dest[0] = '\0';
 }
 
+// Compare utf8 with each other
 bool utf8_char_equals(const char *a, const char *b) {
     return strcmp(a, b) == 0;
 }
+#pragma endregion
 
+// Print the puzzle into the terminal
 void print_field(){
     printf("------------------\n");
     for (int y = 0; y < 4; ++y) {
@@ -79,14 +91,26 @@ void print_field(){
                 printf("    ");
             } else if (fields[idx].type == HINT) {
                 if (fields[idx].middle) {
-                    printf("%s/%s", fields[idx].horizontal, fields[idx].vertical);
+                    printf(COL_VER "%s" COL_RST "/" COL_HOR "%s" COL_RST, fields[idx].vertical, fields[idx].horizontal);
                     printf(" ");
                 } else {
-                    printf("%-4s", fields[idx].horizontal);
+                    if (x == 0 || x == 4 - 1) {
+                        printf(COL_HOR "%-4s" COL_RST, fields[idx].horizontal);
+                    } else if (y == 0 || y == 4 - 1) {
+                        printf(COL_VER "%-4s" COL_RST, fields[idx].horizontal);
+                    } else {
+                        printf("%-4s", fields[idx].horizontal);
+                    }
                 }
             } else {
                 char *display_char = fields[idx].vertical[0] == '\0' || fields[idx].vertical[0] == ' ' ? fields[idx].horizontal : fields[idx].vertical;
-                printf("%-4s", display_char);
+                if (x == 0 || x == 4 - 1) {
+                    printf(COL_HOR "%-4s" COL_RST, display_char);
+                } else if (y == 0 || y == 4 - 1) {
+                    printf(COL_VER "%-4s" COL_RST, display_char);
+                } else {
+                    printf("%-4s", display_char);
+                }
             }
         }
         printf("|\n");
@@ -98,6 +122,7 @@ bool is_vertical(int word_idx) {
     return word_idx < 2;
 }
 
+#pragma region Backtracking Helper
 bool can_place_word(pos_t pos, int i, int word_idx) {
     if (word_used[i]) {
         return false;
@@ -179,6 +204,7 @@ void insert_word(pos_t pos, int i, int word_idx) {
     if (is_vertical(word_idx)) {
         for (int y = 0; y < 4; ++y) {
             int idx = y * 4 + pos.x;
+            // Insert letter into the square
             char c_word[8];
             utf8_get_char(word, y, c_word, sizeof(c_word)); 
             strcpy(fields[idx].vertical, c_word);
@@ -193,6 +219,7 @@ void insert_word(pos_t pos, int i, int word_idx) {
     } else {
         for (int x = 0; x < 4; ++x) {
             int idx = pos.y * 4 + x;
+            // Insert letter into the square
             char c_word[8];
             utf8_get_char(word, x, c_word, sizeof(c_word));
             strcpy(fields[idx].horizontal, c_word);
@@ -242,13 +269,14 @@ void remove_word(pos_t pos, int i, int word_idx) {
         }
     }
 }
+#pragma endregion
 
+// Backtracking (recursive)
 bool solve(int step) {
     if (step == TOTAL_WORDS) {
         return true;
     }
     pos_t cur_pos = word_positions[step];
-    print_field();
     for (int i = 0; i < 651; ++i) {
         if (can_place_word(cur_pos, i, step)) {
             insert_word(cur_pos, i, step);
@@ -307,7 +335,7 @@ void init_puzzle(const char *testcase) {
                     i++;
                 } else {
                     fields[i].type = HINT;
-                    // UTF-8 character extraction for hints
+                    // UTF-8 character extraction for hints (especially for öäü)
                     int start_j = j;
                     if ((c & 0xE0) == 0xC0) {
                         j += 1;
@@ -319,6 +347,7 @@ void init_puzzle(const char *testcase) {
                     int char_len = (j - start_j) + 1;
                     memcpy(fields[i].hint, &line[start_j], char_len);
                     fields[i].hint[char_len] = '\0';
+                    // Check if hint square is in the middle (vertical != horizontal)
                     int x = i % 4;
                     int y = i / 4;
                     if (x == 0 || x == 4 - 1 || y == 0 || y == 4 - 1) {
@@ -336,7 +365,7 @@ void init_puzzle(const char *testcase) {
 int main() {
     init_dictionary();
 
-    /*
+    // Solve all testcases if possible
     for (int i = 0; i < sizeof(testcases) / sizeof(*testcases); ++i) {
         init_puzzle(testcases[i]);
         clock_t start = clock();
@@ -345,14 +374,8 @@ int main() {
             printf("Solved crossword puzzle %s (%fms)!\n", testcases[i], ms_elapsed);
             print_field();
         } else {
-            printf("Failed at %s (No solution found)!\n", testcases[i]);
+            double ms_elapsed = (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC;
+            printf("No solution found at %s (%fms)!\n", testcases[i], ms_elapsed);
         }
-    }*/
-    init_puzzle(testcases[3]);
-    if (solve(0)) {
-        printf("Solved crossword puzzle %s!\n", testcases[3]);
-        print_field();
-    } else {
-        printf("Failed at %s (No solution found)!\n", testcases[3]);
     }
 }

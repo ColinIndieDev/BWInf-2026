@@ -10,6 +10,7 @@
 #define REL
 
 const char *flags[] = {
+    "-static", // Statically linked
 #ifdef DEB
     "-fsanitize=address,undefined",
     "-fsanitize-recover=address",
