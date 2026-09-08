@@ -73,4 +73,8 @@ cd Petanque
 Es ist übrigens sehr wichtig, dass Petanque ausgeführt ist wenn man im Projekt Ordner ist, da dort direkt auch der `shaders/` folder ist,
 welche die Executable braucht für die Grafiken
 
+Es wird außerdem kein Build System verwendet wird stattdessen `nob.h` was man als Build System aber in C bezeichnen kann (nicht wie beispielsweise CMake für cmake).
+
+Genaueres zu nob gibt es hier: [https://github.com/tsoding/nob.h](https://github.com/tsoding/nob.h)
+
 Aufgrund der Dependencies (enet und miniaudio) ist das Executable leider nicht statically linked!
