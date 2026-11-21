@@ -168,7 +168,7 @@ void check_tie(vec2i ball_pos) {
 }
 #pragma endregion
 
-int main() {
+int main(void) {
     // Generate random seed for number gen
     pcg_rand_seed();
     // Create 650x650px window with a title and used OpenGL version (3.3)

@@ -75,6 +75,9 @@ welche die Executable braucht für die Grafiken
 
 Es wird außerdem kein Build System verwendet wird stattdessen `nob.h` was man als Build System aber in C bezeichnen kann (nicht wie beispielsweise CMake für cmake).
 
+> [!NOTE]
+> Alternativ habe ich ein Makefile welches auch verwendet werden kann für den Fall
+
 Genaueres zu nob gibt es hier: [https://github.com/tsoding/nob.h](https://github.com/tsoding/nob.h)
 
 Aufgrund der Dependencies (enet und miniaudio) ist das Executable leider nicht statically linked!

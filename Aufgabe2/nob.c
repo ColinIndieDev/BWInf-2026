@@ -39,7 +39,6 @@ const char *src[] = {
 };
 
 const char *libs[] = {
-    "cpstd",
     "m"
 };
 

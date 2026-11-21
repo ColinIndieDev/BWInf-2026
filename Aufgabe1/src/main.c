@@ -362,7 +362,7 @@ void init_puzzle(const char *testcase) {
 }
 #pragma endregion
 
-int main() {
+int main(void) {
     init_dictionary();
 
     // Solve all testcases if possible
